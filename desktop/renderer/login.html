@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; connect-src *;" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Team Space — Sign in</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("dg:theme"))==="dark"?"dark":"light"}catch(e){}</script>
+</head>
+<body>
+  <div class="drag" aria-hidden="true"></div>
+
+  <div class="login">
+    <main class="side">
+      <div class="brand"><span data-mark="28"></span><span>Team Space</span></div>
+
+      <div class="form-wrap">
+        <h1>Sign in</h1>
+        <p class="sub">Use your work account.</p>
+
+        <form id="form" autocomplete="on" novalidate>
+          <div class="fld">
+            <label for="email">Work email</label>
+            <input id="email" name="email" type="email" inputmode="email" spellcheck="false" placeholder="you@example.com" autocomplete="username" aria-describedby="emailErr" required autofocus />
+            <span class="f-err" id="emailErr" role="alert"></span>
+          </div>
+          <div class="fld">
+            <label for="password">Password</label>
+            <div class="pw">
+              <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="pwErr capsNote" required />
+              <button type="button" class="eye" id="togglePw" aria-label="Show password" data-icon="eye"></button>
+            </div>
+            <span class="f-note" id="capsNote" role="status"></span>
+            <span class="f-err" id="pwErr" role="alert"></span>
+          </div>
+          <div id="err" class="err" role="alert"></div>
+          <button id="btn" class="btn" type="submit"><span class="spin" aria-hidden="true"></span><span id="btnText">Sign in</span></button>
+        </form>
+
+        <details class="notice">
+          <summary><span data-icon="shield"></span><span>Your team sees your status and work time. Nothing else.</span></summary>
+          <p>While you're signed in, the app shares whether you're at your desk, in a call, on a break or away. It never looks at your screen, programs, websites, private chats or what you type. You can see your own numbers under Today.</p>
+        </details>
+      </div>
+
+      <footer class="foot">Team Space<span id="ver"></span></footer>
+    </main>
+
+    <!-- the real app, cropped by the window edge -->
+    <section class="show" aria-hidden="true">
+      <h2>Where the team works together</h2>
+      <div class="shot"><img class="on-light" src="../assets/login-preview.webp" alt="" width="1440" height="900" decoding="async" /><img class="on-dark" loading="lazy" src="../assets/login-preview.webp" alt="" width="1440" height="900" decoding="async" /></div>
+    </section>
+  </div>
+
+  <!-- shown while the workspace opens -->
+  <div id="splash" class="splash out" aria-hidden="true"></div>
+
+  <script src="icons.js"></script>
+  <script src="logo.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

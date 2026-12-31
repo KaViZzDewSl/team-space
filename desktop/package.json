@@ -1,0 +1,60 @@
+{
+  "name": "team-space",
+  "productName": "Team Space",
+  "version": "6.1.0",
+  "description": "Team Space: chat, calls and team work for a small company",
+  "main": "electron/main.js",
+  "author": "Yuwan Kavindu",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64",
+    "dist:win7": "electron-builder --win --x64 --ia32 -c.electronVersion=22.3.27 -c.directories.output=dist-win7 -c.nsis.artifactName=Team-Space-Setup-${version}-Windows7-8.${ext}"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "electron-updater": "^6.3.9",
+    "supabase-legacy": "npm:@supabase/supabase-js@2.39.8",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3",
+    "motion": "^12.43.0"
+  },
+  "build": {
+    "appId": "com.example.teamspace",
+    "productName": "Team Space",
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "config.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis"
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "runAfterFinish": false,
+      "artifactName": "Team-Space-Setup-${version}.${ext}",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    },
+    "compression": "normal",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "YOUR-GITHUB-NAME",
+        "repo": "team-space-releases",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Icon</title>
+<style>body{margin:0;font:13px "Segoe UI";background:#e9edf3;color:#333}
+.row{display:flex;gap:28px;align-items:end;padding:28px}.dark{background:#0d1017;color:#aaa}
+.c{display:flex;flex-direction:column;align-items:center;gap:8px}
+#render{position:fixed;left:0;top:0}</style></head><body>
+<div class="row" id="a"></div><div class="row dark" id="b"></div>
+<div id="render"></div>
+<script src="../renderer/logo.js"></script>
+<script>
+const sizes=[256,128,64,48,32,24,16];
+for (const id of ["a","b"]) document.getElementById(id).innerHTML = sizes.map(s=>`<div class="c">${TSMark(s,{bg:true})}<span>${s}</span></div>`).join("") + `<div class="c">${TSMark(64)}<span>bare</span></div>`;
+// ?render=N → only the icon, full window, for capture
+const n = +new URLSearchParams(location.search).get("render");
+if (n) { document.body.innerHTML = `<div id="render">${TSMark(n,{bg:true})}</div>`; document.body.style.background="transparent"; }
+</script></body></html>

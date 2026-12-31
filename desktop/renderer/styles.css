@@ -1,0 +1,96 @@
+/* Team Space — sign-in
+   The form on white at the left, the real app at the right.
+   One short entrance, no sound. */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --frame: #ffffff; --input: #ffffff; --text: #1d1e20; --text-2: #55585d; --text-3: #696d73;
+  --line: #e3e4e5; --line-2: #cbcdd0; --brand: #0f5fb5; --brand-hover: #0c5099; --brand-soft: #e7eff8; --red: #c02b33; --amber: #8a5700;
+  --side: #eceded;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --frame: #202124; --input: #2a2c2f; --text: #ececed; --text-2: #b4b7bc; --text-3: #94989e;
+  --line: #303235; --line-2: #47494d; --brand: #2b72bf; --brand-hover: #3a83d1; --brand-soft: #1f3247; --red: #f07a80; --amber: #e3ae58;
+  --side: #17181a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--frame); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { display: block; flex: none; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+.drag { position: fixed; top: 0; left: 0; right: 0; height: 48px; -webkit-app-region: drag; z-index: 5; }
+
+.login { height: 100%; display: grid; grid-template-columns: minmax(440px, 5fr) 7fr; }
+
+/* ---------- form side ---------- */
+.side { display: flex; flex-direction: column; padding: 28px 48px 24px; min-height: 0; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.form-wrap { width: 100%; max-width: 360px; margin: auto; padding: 24px 0; }
+h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+h1 { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.sub { color: var(--text-2); margin: 6px 0 28px; }
+.fld { display: flex; flex-direction: column; margin-bottom: 18px; }
+.fld label { font-size: 13.5px; font-weight: 500; margin-bottom: 6px; }
+input {
+  font: inherit; font-size: 14px; color: var(--text); width: 100%; height: 38px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-bottom-color: var(--text-3); border-radius: 4px; background: var(--input);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+input::placeholder { color: var(--text-3); }
+input:hover { border-color: var(--text-3); }
+input:focus, input:focus-visible { outline: none; border-bottom-color: var(--brand); box-shadow: inset 0 -1px 0 var(--brand); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--text); -webkit-box-shadow: 0 0 0 40px var(--input) inset; }
+.fld.bad input { border-color: var(--red); }
+.fld.bad input:focus { box-shadow: inset 0 -1px 0 var(--red); }
+.f-err, .f-note { font-size: 13px; color: var(--red); margin-top: 6px; }
+.f-note { color: var(--amber); }
+.f-err:empty, .f-note:empty, .err:empty { display: none; }
+.pw { position: relative; }
+.pw input { padding-right: 48px; }
+.eye { position: absolute; right: 3px; top: 3px; width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; color: var(--text-3); }
+.eye:hover { color: var(--text); }
+.err { font-size: 13.5px; color: var(--red); margin: -4px 0 12px; }
+.btn {
+  width: 100%; height: 38px; margin-top: 6px; border-radius: 4px; background: var(--brand); color: #fff; font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; transition: background-color 140ms ease, transform 140ms cubic-bezier(.23,1,.32,1);
+}
+.btn:hover { background: var(--brand-hover); }
+.btn:active { transform: scale(.985); }
+.btn:disabled { cursor: default; }
+.btn .spin { display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .35); border-top-color: #fff; animation: spin .8s linear infinite; }
+.btn.loading .spin { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.notice { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+.notice summary { cursor: pointer; list-style: none; display: flex; align-items: flex-start; gap: 8px; }
+.notice summary::-webkit-details-marker { display: none; }
+.notice summary:hover { color: var(--text); }
+.notice summary svg { color: var(--text-3); margin-top: 2px; }
+.notice p { margin-top: 10px; }
+.foot { font-size: 12.5px; color: var(--text-3); }
+
+/* ---------- app side ---------- */
+.show { position: relative; background: var(--side); border-left: 1px solid var(--line); overflow: hidden; padding: 88px 0 0 64px; display: flex; flex-direction: column; gap: 44px; }
+.show h2 { color: var(--text); font-size: clamp(24px, 2.3vw, 32px); line-height: 1.25; font-weight: 600; max-width: 24ch; text-wrap: balance; }
+/* true app proportions; the right and bottom run off the edge */
+.shot { flex: 1; min-height: 0; }
+.shot img { display: block; width: max(118%, 860px, calc((100vh - 200px) * 1.6)); max-width: none; height: auto; border-radius: 8px 0 0 0; border: 1px solid var(--line-2); }
+
+/* ---------- entrance (once) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .form-wrap { animation: rise 320ms cubic-bezier(.23,1,.32,1) both; }
+  .shot { animation: rise 480ms cubic-bezier(.23,1,.32,1) 60ms both; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- splash while the workspace opens (same as desktop.html, so there's no jump) ---------- */
+.splash { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--side); transition: opacity .18s ease; }
+.splash.out { opacity: 0; pointer-events: none; }
+.sp-dots { display: flex; gap: 7px; margin-top: 30px; height: 8px; }
+.sp-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); opacity: .25; animation: spDot 1.2s ease-in-out infinite; }
+.sp-dots i:nth-child(2) { animation-delay: .15s; } .sp-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes spDot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+@media (max-width: 1100px) { .login { grid-template-columns: minmax(420px, 1fr) 1fr; } .show { padding-left: 40px; } .side { padding: 28px 40px 24px; } }
+@media (max-width: 820px) { .login { grid-template-columns: 1fr; } .show { display: none; } }
+[data-theme="dark"] .shot .on-light, :root:not([data-theme="dark"]) .shot .on-dark { display: none; }

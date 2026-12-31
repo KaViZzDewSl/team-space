@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' 'unsafe-inline' data: blob:; connect-src * wss: https:; img-src * data: blob:; media-src * blob: mediastream:; frame-src *; child-src *;" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Team Space</title>
+  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="desk.css" />
+  <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("dg:theme"))==="dark"?"dark":"light"}catch(e){}</script>
+</head>
+<body>
+<!-- loading screen (removed from the page once the workspace is ready) -->
+<div id="splash" class="splash" role="status" aria-label="Loading">
+  <span class="sp-logo"><span data-mark="72"></span></span>
+  <div class="sp-word"><b>Team</b><span>Space</span></div>
+  <div class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="sp-msg" id="splashMsg">Loading your workspace…</div>
+</div>
+<a class="skip" href="#content">Skip to content</a>
+<div id="app">
+
+  <!-- ===== TITLE BAR (Windows draws min / max / close on the right) ===== -->
+  <header id="titlebar">
+    <div class="tb-left">
+      <span class="tb-mark"><span data-mark="18"></span></span><span class="tb-title">Team Space</span>
+      <div id="callPill" class="call-pill hidden" role="region" aria-label="Current call"></div>
+    </div>
+    <button id="searchBtn" class="tb-search" type="button">
+      <i data-icon="search" data-size="16"></i><span>Search messages, people and channels</span><kbd>Ctrl K</kbd>
+    </button>
+    <div class="tb-right">
+      <button id="dayChip" class="day-chip on" type="button" aria-label="My day"><i aria-hidden="true"></i><span id="dayText">Today</span></button>
+      <button id="themeBtn" class="icon-btn tb-theme" type="button" aria-label="Switch to dark mode"></button>
+    </div>
+  </header>
+
+  <div id="shell">
+    <!-- ===== APP BAR ===== -->
+    <nav id="appbar" aria-label="Main">
+      <span class="ab-ind" id="abInd" aria-hidden="true"></span>
+      <button class="ab" data-go="activity" type="button" title="Today (Ctrl+1)"><span class="ab-ico"><i data-icon="today" data-size="20"></i></span><span class="ab-lbl">Today</span><span class="ab-badge hidden" id="badge-activity"></span></button>
+      <button class="ab" data-go="chat" type="button" title="Chat (Ctrl+2)"><span class="ab-ico"><i data-icon="chat" data-size="20"></i></span><span class="ab-lbl">Chat</span><span class="ab-badge hidden" id="badge-chat"></span></button>
+      <button class="ab" data-go="teams" type="button" title="Channels (Ctrl+3)"><span class="ab-ico"><i data-icon="hash" data-size="20"></i></span><span class="ab-lbl">Channels</span><span class="ab-badge hidden" id="badge-teams"></span></button>
+      <button class="ab" data-go="calls" type="button" title="Calls (Ctrl+4)"><span class="ab-ico"><i data-icon="phone" data-size="20"></i></span><span class="ab-lbl">Calls</span><span class="ab-badge hidden" id="badge-calls"></span></button>
+      <button class="ab" data-go="team" type="button" title="Team (Ctrl+5)"><span class="ab-ico"><i data-icon="users" data-size="20"></i></span><span class="ab-lbl">Team</span><span class="ab-badge hidden" id="badge-team"></span></button>
+      <button class="ab" data-go="tasks" type="button" title="Tasks (Ctrl+6)"><span class="ab-ico"><i data-icon="tasks" data-size="20"></i></span><span class="ab-lbl">Tasks</span><span class="ab-badge hidden" id="badge-tasks"></span></button>
+      <div class="ab-sep" role="separator"></div>
+      <div id="abApps"></div>
+      <div class="ab-spacer"></div>
+      <button class="ab" data-go="programs" type="button"><span class="ab-ico"><i data-icon="grid" data-size="20"></i></span><span class="ab-lbl">Programs</span></button>
+      <button class="ab" data-go="settings" type="button"><span class="ab-ico"><i data-icon="settings" data-size="20"></i></span><span class="ab-lbl">Settings</span></button>
+      <button id="meBtn" class="tb-me" type="button" aria-label="Your status and account"><span id="meAvatar"></span><span class="me-txt"><b id="meName"></b><small id="meStatus"></small></span></button>
+    </nav>
+
+    <!-- ===== MAIN CARD (list + conversation) ===== -->
+    <div id="main">
+    <aside id="pane" aria-label="List">
+      <div class="pane-head"><h2 id="paneTitle">Chat</h2><div class="pane-actions" id="paneActions"></div></div>
+      <label class="pane-search"><i data-icon="search" data-size="16"></i><input id="paneSearch" type="search" placeholder="Search by name" autocomplete="off" spellcheck="false" aria-label="Search this list" /></label>
+      <div class="pane-body" id="paneBody">
+        <div class="sk-list"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <!-- in-call strip at the bottom of the list (Teams-style "you're in a call") -->
+      <div id="paneCall" class="pane-call hidden"></div>
+    </aside>
+
+    <!-- ===== CONTENT ===== -->
+    <main id="content">
+      <div id="warnBar" class="msgbar warn hidden" role="alert"></div>
+      <div id="callIssue" class="call-issue hidden" role="alert"></div>
+
+      <section class="view" id="v-activity"></section>
+
+      <section class="view hidden" id="v-team"></section>
+      <section class="view hidden" id="v-tasks"></section>
+      <section class="view hidden" id="v-saved"></section>
+
+      <section class="view hidden" id="v-chat">
+        <div class="ch-head">
+          <div class="ch-id" id="chatId"></div>
+          <div class="ch-actions" id="chatActions"></div>
+        </div>
+        <div id="chatNote" class="status-note hidden" role="status"></div>
+        <div id="pinBar" class="pin-bar hidden"></div>
+        <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+        <button id="toLatest" class="to-latest" type="button" aria-label="Go to the newest message" title="Newest message"><i data-icon="chevDown" data-size="18"></i></button>
+        <div class="composer-wrap">
+          <div class="typing" id="typing" aria-live="polite"></div>
+          <div class="composer has-tray">
+            <div class="cx-bar hidden"></div>
+            <div class="tray hidden" id="tray"></div>
+            <div class="composer-row">
+              <textarea id="composer" rows="1" aria-label="Type a message" placeholder="Type a message"></textarea>
+              <button class="send att" type="button" data-picker="emoji" aria-label="Emoji" title="Emoji"><i data-icon="smile" data-size="18"></i></button>
+              <button class="send att" type="button" data-picker="stickers" aria-label="Stickers" title="Stickers"><i data-icon="sticker" data-size="18"></i></button>
+              <button class="send att" type="button" data-poll aria-label="Make a poll" title="Make a poll"><i data-icon="poll" data-size="18"></i></button>
+              <button class="send att" type="button" data-link aria-label="Insert a link" title="Insert a link"><i data-icon="link" data-size="18"></i></button>
+              <button id="attachBtn" class="send att" type="button" aria-label="Attach files or photos" title="Attach files or photos (max 50 MB each)"><i data-icon="clip" data-size="18"></i></button>
+              <button id="sendBtn" class="send" type="button" aria-label="Send"><i data-icon="send" data-size="18"></i></button>
+            </div>
+            <input type="file" id="fileIn" multiple hidden />
+          </div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="v-meet">
+        <div id="prejoin" class="prejoin hidden"></div>
+        <div id="stageWrap" class="stage-wrap hidden">
+          <div class="meet-bar">
+            <div class="mb-left">
+              <span class="mb-ico" id="meetIco"></span>
+              <div class="mb-text"><b id="meetTitle"></b><span id="meetTimer" class="mono"></span></div>
+            </div>
+            <div class="mb-ctrls" id="meetCtrls"></div>
+          </div>
+          <div class="meet-body">
+            <div class="stage" id="stage"></div>
+            <aside class="meet-side hidden" id="meetSide" aria-label="Meeting panel">
+              <div class="ms-head">
+                <div class="seg" role="tablist">
+                  <button type="button" role="tab" data-side="people">People</button>
+                  <button type="button" role="tab" data-side="chat">Chat</button>
+                </div>
+                <button class="icon-btn" type="button" id="msClose" aria-label="Close panel"><i data-icon="close" data-size="16"></i></button>
+              </div>
+              <div id="msPeople" class="ms-body"></div>
+              <div id="msChat" class="ms-chat hidden">
+                <div class="msgs compact" id="mmsgs" role="log" aria-live="polite"></div>
+                <div class="composer small has-tray">
+                  <div class="cx-bar hidden"></div>
+                  <div class="tray hidden" id="mtray"></div>
+                  <div class="composer-row">
+                    <textarea id="mcomposer" rows="1" aria-label="Message the meeting" placeholder="Type a message"></textarea>
+                    <button class="send att" type="button" data-picker="emoji" aria-label="Emoji" title="Emoji"><i data-icon="smile" data-size="16"></i></button>
+                    <button class="send att" type="button" data-picker="stickers" aria-label="Stickers" title="Stickers"><i data-icon="sticker" data-size="16"></i></button>
+                    <button id="mattach" class="send att" type="button" aria-label="Attach files or photos" title="Attach files or photos"><i data-icon="clip" data-size="16"></i></button>
+                    <button id="msend" class="send" type="button" aria-label="Send"><i data-icon="send" data-size="16"></i></button>
+                  </div>
+                  <input type="file" id="mfileIn" multiple hidden />
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="v-break"></section>
+      <section class="view hidden" id="v-calls"></section>
+
+      <section class="view hidden" id="v-app">
+        <div class="app-head">
+          <div class="app-title" id="appTitle"></div>
+          <div id="tabs" role="tablist"></div>
+          <span class="app-note">Only you see this. Nothing here is shared with the team.</span>
+          <button class="icon-btn" id="reload" type="button" aria-label="Reload" title="Reload"><i data-icon="reload" data-size="16"></i></button>
+          <button class="icon-btn" id="openExt" type="button" aria-label="Open in your browser" title="Open in your browser"><i data-icon="external" data-size="16"></i></button>
+        </div>
+        <div id="views"></div>
+      </section>
+
+      <section class="view hidden" id="v-programs"></section>
+      <section class="view hidden" id="v-blank"></section>
+    </main>
+    </div>
+
+    <!-- ===== DETAILS (person or channel, shared photos, files, links) ===== -->
+    <aside id="details" class="hidden" aria-label="Conversation details"></aside>
+  </div>
+</div>
+
+<!-- floating mini call window (when you leave the call screen) -->
+<div id="mini" class="mini hidden" role="region" aria-label="Current call"></div>
+<!-- incoming call -->
+<div id="incoming" class="incoming hidden" role="alertdialog" aria-live="assertive"></div>
+<!-- popover menu -->
+<div id="menu" class="menu hidden" role="menu"></div>
+<!-- modal -->
+<div id="modalBg" class="modal-bg hidden"><div id="modal" class="modal" role="dialog" aria-modal="true"></div></div>
+<!-- quick switcher -->
+<div id="palette" class="palette-bg hidden">
+  <div class="palette" role="dialog" aria-label="Search">
+    <div class="pal-in"><i data-icon="search" data-size="18"></i><input id="palInput" placeholder="Search messages, people, channels and pages" autocomplete="off" spellcheck="false" aria-label="Search" /></div>
+    <div id="palList" class="pal-list" role="listbox"></div>
+  </div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="banners" class="banners" aria-live="polite"></div>
+
+<script src="icons.js"></script>
+<script src="logo.js"></script>
+<script src="avatars.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="sounds.js"></script>
+<script src="audio.js"></script>
+<script src="voice.js"></script>
+<script src="core.js"></script>
+<script src="chat.js"></script>
+<script src="files.js"></script>
+<script src="stickers.js"></script>
+<script src="emoji.js"></script>
+<script src="meet.js"></script>
+<script src="health.js"></script>
+<script src="today.js"></script>
+<script src="tasks.js"></script>
+<script src="extras.js"></script>
+<script src="apps.js"></script>
+<script src="details.js"></script>
+<script src="updates.js"></script>
+<script src="vendor/motion.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
